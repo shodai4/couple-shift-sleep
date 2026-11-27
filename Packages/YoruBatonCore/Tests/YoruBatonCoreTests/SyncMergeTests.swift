@@ -27,8 +27,8 @@ final class SyncMergeTests: XCTestCase {
         let new = envelope(
             device: "B",
             updatedAt: date(2026, 11, 27, 11, 0),
-            schedule: ShiftSchedule.twoShift(startMinute: 22 * 60, handoffMinute: 2 * 60, endMinute: 6 * 60),
-            names: ParentNames(first: "とうさん", second: "かあさん")
+            names: ParentNames(first: "とうさん", second: "かあさん"),
+            schedule: ShiftSchedule.twoShift(startMinute: 22 * 60, handoffMinute: 2 * 60, endMinute: 6 * 60)
         )
         let merged = SyncMerger.merge(old, new)
         XCTAssertEqual(merged.names.first, "とうさん")
