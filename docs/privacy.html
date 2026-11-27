@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e15">
+<title>プライバシーポリシー ｜ よるバトン</title>
+<style>
+  :root { --bg:#0a0e15; --surface:#121825; --line:rgba(255,255,255,.08); --ink:#e7eaf0; --ink2:rgba(231,234,240,.62); --ink3:rgba(231,234,240,.38); --moon:#9db4d4; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-size:15px; line-height:1.85;
+    font-family:-apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:20px; font-weight:500; margin:0 0 4px; }
+  h2 { font-size:14px; font-weight:500; margin:26px 0 6px; padding-top:14px; border-top:1px solid var(--line); }
+  p, li { font-size:13.5px; color:var(--ink2); }
+  .lead { font-size:12px; color:var(--ink3); }
+  a { color:var(--moon); }
+  ul { padding-left:20px; }
+  .box { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:15px; margin:14px 0; }
+  .box p { margin:0; color:var(--ink); }
+  .back { display:inline-block; margin-top:30px; font-size:12.5px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>プライバシーポリシー</h1>
+  <p class="lead">よるバトン（夜の2交代と睡眠をまとめるアプリ）／制定日 2026年11月28日</p>
+
+  <div class="box">
+    <p>このアプリには会員登録がありません。設定と記録は端末の中に保存し、当方のサーバーへは送りません。ふたりで同期するときだけ、利用者自身の iCloud（CloudKit）に、コードから作った鍵で暗号化したかたまりを、端末ごとに1件（最大2件）置きます。</p>
+  </div>
+
+  <h2>1. 端末の中に保存するもの</h2>
+  <ul>
+    <li>呼び名（パパ・ママなど）と、この端末を使っている人</li>
+    <li>交代の時刻（シフト）、通知の設定</li>
+    <li>睡眠の記録（寝た時刻・起きた時刻）、フリーDAY、引き継ぎメモ</li>
+    <li>緊急の合図と、その受け取りの記録</li>
+    <li>手動の交代（「いま交代」）の記録</li>
+    <li>ペアコードと、最後に同期した時刻</li>
+  </ul>
+  <p>これらはアプリを削除すると失われます。ウィジェットに出す当番と交代時刻だけは、同じ端末のアプリとウィジェットの間で共有する場所（App Group）に写しています。</p>
+
+  <h2>2. ふたりで同期するとき（CloudKit）</h2>
+  <p>設定で6桁のコードを作るか入れると、次のものが iCloud の公開データベースに保存されます。保存するのは自分の端末の分だけで、同期をやめるときは自分の分を削除します（相手の分は相手が消します）。</p>
+  <ul>
+    <li>呼び名とシフトの設定</li>
+    <li>睡眠・フリーDAY・引き継ぎメモ・緊急の合図・手動の交代</li>
+  </ul>
+  <p>中身は、6桁のコードから作った鍵で暗号化しています。暗号化したかたまりを置く場所の名前も、コードから作った別の値にしてあり、コードそのものは保存しません。つまり、コードを知っている端末だけが中身を読めます。当方は鍵を持たないため、通常は中身を読めません。</p>
+  <p>ただし、6桁の数字は組み合わせが少ないため、他人が総当たりで試すことは理論上できます。心当たりのないコードを入れないこと、コードを他人に見せないことをおすすめします。同期を使わなければ、この通信は起きません。</p>
+
+  <h2>3. 通知</h2>
+  <p>交代の時刻と事前のお知らせは、端末の中で予約するローカル通知です。通知のために外部へ送る情報はありません。</p>
+
+  <h2>4. 買い切り（Pro）の購入</h2>
+  <p>購入は Apple の App 内課金（StoreKit）で行います。支払いの情報は Apple が扱い、当方はカード番号などを知りません。当方が受け取るのは「購入済みかどうか」だけです。</p>
+
+  <h2>5. 集めないもの</h2>
+  <ul>
+    <li>氏名・住所・電話番号・メールアドレス（アプリは求めません）</li>
+    <li>位置情報、連絡先、写真、カメラ、マイク（一切使いません）</li>
+    <li>広告のための識別子、行動の分析（広告SDK・分析SDKを入れていません）</li>
+    <li>第三者の追跡（トラッキングは行いません）</li>
+  </ul>
+
+  <h2>6. 子どもの情報</h2>
+  <p>赤ちゃんの名前や写真を登録する欄はありません。記録するのは親の当番と睡眠だけです。</p>
+
+  <h2>7. 保存の削除</h2>
+  <p>アプリを削除すると、端末内の記録は消えます。同期を使っていた場合は、アプリの「つながりをやめる」で共有していたデータを削除します。片方の端末だけで削除した場合、もう片方の端末には手元の記録が残ります。</p>
+
+  <h2>8. 未成年の利用</h2>
+  <p>未成年の方が使う場合は、保護者の同意を得たうえでご利用ください。</p>
+
+  <h2>9. 改定</h2>
+  <p>内容を変えるときは、このページで告知します。重要な変更はアプリ内でもお知らせします。</p>
+
+  <h2>10. お問い合わせ</h2>
+  <p>よるバトン（お絵かき楽しも委員会 しょうだい）<br>
+  メール: <a href="mailto:shodai121ueda+yorubaton@gmail.com">shodai121ueda+yorubaton@gmail.com</a></p>
+
+  <a class="back" href="index.html">← よるバトン</a>
+</main>
+</body>
+</html>

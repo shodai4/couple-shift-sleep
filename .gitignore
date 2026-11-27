@@ -1,0 +1,22 @@
+# XcodeGen が作るもの
+*.xcodeproj/
+*.xcworkspace/
+
+# ビルド
+build/
+DerivedData/
+.build/
+.swiftpm/
+*.xcarchive
+*.ipa
+
+# Xcode の個人設定
+xcuserdata/
+*.xcuserstate
+
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
