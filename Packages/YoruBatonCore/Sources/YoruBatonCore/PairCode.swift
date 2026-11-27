@@ -36,8 +36,14 @@ public enum PairCode {
     }
 
     public static func isValid(_ raw: String) -> Bool {
-        let code = normalize(raw)
-        guard code.count == length, let first = code.first else { return false }
+        // 6桁を超える入力（貼り付けの取り違えなど）は、切り詰めて通さない。
+        var digits = ""
+        for character in raw {
+            if let digit = character.wholeNumberValue, digit >= 0, digit <= 9 {
+                digits.append(Character(String(digit)))
+            }
+        }
+        guard digits.count == length, let first = digits.first else { return false }
         return first != "0"
     }
 
