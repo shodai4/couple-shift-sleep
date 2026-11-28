@@ -13,7 +13,7 @@ struct PairingView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 16) {
                     if let code = model.pairCode {
                         paired(code: code)
                     } else {
@@ -21,10 +21,10 @@ struct PairingView: View {
                     }
                 }
                 .padding(.horizontal, 18)
-                .padding(.top, 14)
-                .padding(.bottom, 28)
+                .padding(.top, 12)
+                .padding(.bottom, 24)
             }
-            .background(Theme.night)
+            .background(Theme.bg)
             .scrollIndicators(.hidden)
             .navigationTitle("つながり")
             .navigationBarTitleDisplayMode(.inline)
@@ -34,9 +34,8 @@ struct PairingView: View {
                         .foregroundStyle(Theme.inkSoft)
                 }
             }
-            .toolbarBackground(Theme.night, for: .navigationBar)
+            .toolbarBackground(Theme.bg, for: .navigationBar)
         }
-        .preferredColorScheme(.dark)
         .confirmationDialog("つながりをやめますか", isPresented: $showUnpairConfirm, titleVisibility: .visible) {
             Button("やめる", role: .destructive) {
                 model.unpair()
@@ -51,44 +50,45 @@ struct PairingView: View {
     // MARK: つながっていない
 
     private var unpaired: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("片方の端末でコードを作り、もう片方で入れます。会員登録はありません。")
-                .font(Theme.label(12))
-                .foregroundStyle(Theme.inkSoft)
-                .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 10) {
+                Badge(symbol: "link", tint: Theme.mint, size: 36)
+                Text("片方の端末でコードを作り、もう片方で入れます。会員登録はありません。")
+                    .font(Theme.label(11.5))
+                    .foregroundStyle(Theme.inkSoft)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
-            Card(padding: 16) {
+            Card(padding: 16, tint: Theme.coral) {
                 VStack(alignment: .leading, spacing: 11) {
                     Text("コードを作る")
-                        .font(Theme.label(11, weight: .medium))
-                        .foregroundStyle(Theme.inkFaint)
-                        .tracking(0.5)
+                        .font(Theme.heading(13))
+                        .foregroundStyle(Theme.ink)
                     Text("この端末の当番と記録を、コードを知っている端末とだけ分け合います。")
                         .font(Theme.label(11))
                         .foregroundStyle(Theme.inkSoft)
                         .fixedSize(horizontal: false, vertical: true)
-                    ActionButton(title: "6桁のコードを作る") {
+                    PrimaryButton(title: "6桁のコードを作る", symbol: "number", height: 46) {
                         model.createPairCode()
                     }
                 }
             }
 
-            Card(padding: 16) {
+            Card(padding: 16, tint: Theme.blue) {
                 VStack(alignment: .leading, spacing: 11) {
                     Text("コードを入れる")
-                        .font(Theme.label(11, weight: .medium))
-                        .foregroundStyle(Theme.inkFaint)
-                        .tracking(0.5)
+                        .font(Theme.heading(13))
+                        .foregroundStyle(Theme.ink)
                     TextField("123456", text: $input)
                         .focused($isEditing)
                         .keyboardType(.numberPad)
-                        .font(Theme.number(22, weight: .medium))
+                        .font(Theme.number(24, weight: .bold))
                         .foregroundStyle(Theme.ink)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 10)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 11)
                         .background(
-                            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                .fill(Theme.surfaceHigh)
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .fill(Theme.surfaceSoft)
                         )
                         .onChange(of: input) { _, newValue in
                             let digits = PairCode.normalize(newValue)
@@ -96,9 +96,11 @@ struct PairingView: View {
                                 input = digits
                             }
                         }
-                    ActionButton(
+                    PrimaryButton(
                         title: "つなぐ",
-                        tint: PairCode.isValid(input) ? Theme.ink : Theme.inkFaint
+                        symbol: "link",
+                        background: PairCode.isValid(input) ? Theme.coral : Theme.coral.opacity(0.35),
+                        height: 46
                     ) {
                         model.joinPair(code: input)
                         input = ""
@@ -113,24 +115,26 @@ struct PairingView: View {
     // MARK: つながっている
 
     private func paired(code: String) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Card(padding: 18) {
+        VStack(alignment: .leading, spacing: 14) {
+            Card(padding: 18, tint: Theme.mint) {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("ふたりのコード")
-                        .font(Theme.label(11, weight: .medium))
-                        .foregroundStyle(Theme.inkFaint)
-                        .tracking(0.5)
+                    HStack(spacing: 7) {
+                        Badge(symbol: "checkmark.seal.fill", tint: Theme.mint, size: 26)
+                        Text("ふたりのコード")
+                            .font(Theme.label(11, weight: .bold))
+                            .foregroundStyle(Theme.inkFaint)
+                    }
 
                     Text(PairCode.formatted(code))
-                        .font(Theme.number(30, weight: .light))
+                        .font(Theme.number(32, weight: .bold))
                         .foregroundStyle(Theme.ink)
-                        .tracking(2)
+                        .tracking(3)
 
                     HStack(spacing: 14) {
-                        QuietButton(title: "コードを写す", tint: Theme.moon) {
+                        QuietButton(title: "コードを写す", symbol: "doc.on.doc", tint: Theme.coralDeep) {
                             model.copyPairCode()
                         }
-                        QuietButton(title: "いま同期", tint: Theme.inkSoft) {
+                        QuietButton(title: "いま同期", symbol: "arrow.clockwise", tint: Theme.inkSoft) {
                             model.syncNow()
                         }
                         Spacer(minLength: 0)
@@ -138,18 +142,20 @@ struct PairingView: View {
                 }
             }
 
-            HStack(spacing: 6) {
-                Circle()
-                    .fill(model.syncStatus == .waiting ? Theme.warm : Theme.moon)
-                    .frame(width: 5, height: 5)
-                Text(model.syncLabel)
-                    .font(Theme.label(11))
-                    .foregroundStyle(Theme.inkSoft)
-                Spacer(minLength: 4)
-                if let last = model.lastSyncedAt {
-                    Text(TimeText.ago(last, now: Date()))
-                        .font(Theme.label(10.5))
-                        .foregroundStyle(Theme.inkFaint)
+            Card(padding: 13) {
+                HStack(spacing: 6) {
+                    Circle()
+                        .fill(model.syncStatus == .waiting ? Theme.butter : Theme.mint)
+                        .frame(width: 7, height: 7)
+                    Text(model.syncLabel)
+                        .font(Theme.label(11, weight: .semibold))
+                        .foregroundStyle(Theme.inkSoft)
+                    Spacer(minLength: 4)
+                    if let last = model.lastSyncedAt {
+                        Text(TimeText.ago(last, now: Date()))
+                            .font(Theme.label(10))
+                            .foregroundStyle(Theme.inkFaint)
+                    }
                 }
             }
 
@@ -160,7 +166,7 @@ struct PairingView: View {
 
             Hairline()
 
-            QuietButton(title: "つながりをやめる", tint: Theme.alert) {
+            QuietButton(title: "つながりをやめる", symbol: "xmark.circle", tint: Theme.alert) {
                 showUnpairConfirm = true
             }
         }

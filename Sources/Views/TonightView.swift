@@ -6,10 +6,11 @@ struct TonightView: View {
     @EnvironmentObject private var model: AppModel
     @State private var showSwapConfirm = false
     @State private var showSOSConfirm = false
+    @State private var showShift = false
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 16) {
                 header
 
                 TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -22,15 +23,14 @@ struct TonightView: View {
                     sosBanner(alert)
                 }
 
-                sleepStrip
-
-                recentMemo
+                sleepSection
+                recentMemoSection
             }
             .padding(.horizontal, 18)
-            .padding(.top, 12)
-            .padding(.bottom, 28)
+            .padding(.top, 10)
+            .padding(.bottom, 16)
         }
-        .background(Theme.night)
+        .background(Theme.bg)
         .scrollIndicators(.hidden)
         .confirmationDialog(swapTitle, isPresented: $showSwapConfirm, titleVisibility: .visible) {
             Button("\(model.settings.names.name(model.partnerSide))に渡す") {
@@ -48,25 +48,60 @@ struct TonightView: View {
                  ? "つないでいる端末に、交代の合図を送ります。"
                  : "ペアリングしていないため、この端末に記録します。")
         }
+        .sheet(isPresented: $showShift) {
+            ShiftEditorView()
+                .environmentObject(model)
+        }
     }
 
     // MARK: 見出し
 
     private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(TimeText.dayLabel(Date()))
-                .font(Theme.heading(14, weight: .regular))
-                .foregroundStyle(Theme.inkSoft)
-            Spacer(minLength: 8)
-            HStack(spacing: 5) {
+        VStack(spacing: 10) {
+            HStack(alignment: .center, spacing: 12) {
+                Badge(symbol: "moon.stars.fill", tint: Theme.coral, size: 44)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("今夜")
+                        .font(Theme.label(11, weight: .bold))
+                        .foregroundStyle(Theme.coralDeep)
+                    Text(TimeText.dayLabel(Date()))
+                        .font(Theme.title(21))
+                        .foregroundStyle(Theme.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+
+                Spacer(minLength: 0)
+
+                Button {
+                    showShift = true
+                } label: {
+                    Image(systemName: "clock.badge.checkmark")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Theme.coralDeep)
+                        .frame(width: 40, height: 40)
+                        .background(Circle().fill(Theme.coralSoft))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("シフトを変える")
+            }
+
+            HStack(spacing: 6) {
                 Circle()
-                    .fill(model.isPaired ? Theme.moon : Theme.inkFaint)
-                    .frame(width: 5, height: 5)
+                    .fill(model.isPaired ? Theme.mint : Theme.inkFaint)
+                    .frame(width: 6, height: 6)
                 Text(model.syncLabel)
+                    .font(Theme.label(10.5, weight: .semibold))
+                    .foregroundStyle(Theme.inkFaint)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+                Text("\(model.settings.names.name(model.mySide))の端末")
                     .font(Theme.label(10.5))
                     .foregroundStyle(Theme.inkFaint)
                     .lineLimit(1)
             }
+            .padding(.horizontal, 4)
         }
     }
 
@@ -75,54 +110,73 @@ struct TonightView: View {
     private func dutyCard(at date: Date) -> some View {
         let snapshot = model.snapshot(at: date)
         let names = model.settings.names
+        let tint = snapshot.isShared ? Theme.mint : Theme.parent(snapshot.owner)
 
-        return Card(padding: 18) {
-            VStack(alignment: .leading, spacing: 13) {
-                HStack {
-                    Text(snapshot.isShared ? "いま" : "いまの当番")
-                        .font(Theme.label(11, weight: .medium))
-                        .foregroundStyle(Theme.inkFaint)
-                        .tracking(0.5)
-                    Spacer(minLength: 4)
+        return Card(padding: 18, corner: 26, tint: tint) {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .center, spacing: 10) {
+                    Badge(
+                        symbol: snapshot.isShared ? "figure.2.and.child.holdinghands" : "moon.zzz.fill",
+                        tint: tint,
+                        size: 40
+                    )
+
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(snapshot.isShared ? "いま" : "いまの当番")
+                            .font(Theme.label(11, weight: .bold))
+                            .foregroundStyle(Theme.inkFaint)
+                        Text(names.dutyLabel(snapshot.owner))
+                            .font(Theme.title(24))
+                            .foregroundStyle(Theme.ink)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.65)
+                    }
+
+                    Spacer(minLength: 0)
+
                     if snapshot.isOverridden {
                         Text("交代あり")
-                            .font(Theme.label(10.5))
-                            .foregroundStyle(Theme.warm)
+                            .font(Theme.label(10.5, weight: .bold))
+                            .foregroundStyle(Theme.butter)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 5)
+                            .background(Capsule().fill(Theme.butterSoft))
                     }
                 }
 
-                Text(names.dutyLabel(snapshot.owner))
-                    .font(.system(size: 27, weight: .regular))
-                    .foregroundStyle(Theme.ink)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text("あと")
+                            .font(Theme.label(13, weight: .semibold))
+                            .foregroundStyle(Theme.inkSoft)
+                        Text(TimeText.countdown(snapshot.remainingSeconds))
+                            .font(Theme.number(snapshot.isShared ? 32 : 38, weight: .bold))
+                            .foregroundStyle(snapshot.isShared ? Theme.inkSoft : tint)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                        Spacer(minLength: 4)
+                        Text(TimeText.clock(snapshot.currentEnd))
+                            .font(Theme.number(15, weight: .semibold))
+                            .foregroundStyle(Theme.inkSoft)
+                    }
 
-                HStack(alignment: .firstTextBaseline, spacing: 5) {
-                    Text("あと")
-                        .font(Theme.label(13))
+                    ThinBar(value: snapshot.progress, tint: tint, height: 8)
+                }
+
+                HStack(spacing: 6) {
+                    Image(systemName: "arrow.triangle.2.circlepath")
+                        .font(.system(size: 10, weight: .bold))
+                        .foregroundStyle(Theme.inkFaint)
+                    Text(handoffLine(snapshot))
+                        .font(Theme.label(12, weight: .medium))
                         .foregroundStyle(Theme.inkSoft)
-                    Text(TimeText.countdown(snapshot.remainingSeconds))
-                        .font(Theme.number(snapshot.isShared ? 30 : 34, weight: .light))
-                        .foregroundStyle(snapshot.isShared ? Theme.inkSoft : Theme.ink)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .minimumScaleFactor(0.85)
                     Spacer(minLength: 0)
                 }
 
-                ThinBar(
-                    value: snapshot.progress,
-                    tint: snapshot.isShared ? Theme.inkFaint : Theme.moon,
-                    height: 3
-                )
-
-                Text(handoffLine(snapshot))
-                    .font(Theme.label(12))
-                    .foregroundStyle(Theme.inkSoft)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-
                 if snapshot.isOverridden {
-                    QuietButton(title: "交代を戻す", tint: Theme.warm) {
+                    QuietButton(title: "交代を戻す", symbol: "arrow.uturn.backward", tint: Theme.butter) {
                         model.clearTodayOverrides()
                     }
                 }
@@ -160,15 +214,25 @@ struct TonightView: View {
         let snapshot = model.snapshot(at: Date())
         return Group {
             if snapshot.isShared {
-                ActionButton(title: "限界。代わって", tint: Theme.alert, background: Theme.surface) {
+                ActionButton(
+                    title: "限界。代わって",
+                    symbol: "hand.raised.fill",
+                    tint: Theme.alert,
+                    background: Theme.alertSoft
+                ) {
                     showSOSConfirm = true
                 }
             } else {
                 HStack(spacing: 10) {
-                    ActionButton(title: "いま交代") {
+                    PrimaryButton(title: "いま交代", symbol: "arrow.left.arrow.right") {
                         showSwapConfirm = true
                     }
-                    ActionButton(title: "限界。代わって", tint: Theme.alert, background: Theme.surface) {
+                    ActionButton(
+                        title: "限界。代わって",
+                        symbol: "hand.raised.fill",
+                        tint: Theme.alert,
+                        background: Theme.alertSoft
+                    ) {
                         showSOSConfirm = true
                     }
                 }
@@ -176,51 +240,61 @@ struct TonightView: View {
         }
     }
 
-    // MARK: 就寝の様子
+    // MARK: いまの様子
 
-    private var sleepStrip: some View {
-        HStack(spacing: 8) {
-            sleepPill(.first)
-            sleepPill(.second)
+    private var sleepSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionMark(text: "いまの様子", symbol: "bed.double.fill", tint: Theme.sleep)
+
+            Card(padding: 14) {
+                HStack(spacing: 10) {
+                    sleepPill(.first)
+                    sleepPill(.second)
+                }
+            }
         }
     }
 
     private func sleepPill(_ owner: ShiftOwner) -> some View {
         let active = model.activeSleep(for: owner)
         let name = model.settings.names.name(owner)
-        let text = active.map { "\(name) \(TimeText.minutesLabel($0.minutes(asOf: Date()))) 就寝中" } ?? "\(name) 起きている"
 
-        return HStack(spacing: 6) {
-            Circle()
-                .fill(active == nil ? Theme.inkFaint.opacity(0.45) : Theme.warm)
-                .frame(width: 5, height: 5)
-            Text(text)
-                .font(Theme.label(11))
-                .foregroundStyle(active == nil ? Theme.inkFaint : Theme.inkSoft)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+        return HStack(spacing: 8) {
+            Badge(
+                symbol: active == nil ? "sun.max.fill" : "moon.zzz.fill",
+                tint: active == nil ? Theme.butter : Theme.sleep,
+                size: 32
+            )
+            VStack(alignment: .leading, spacing: 1) {
+                Text(name)
+                    .font(Theme.label(10.5, weight: .bold))
+                    .foregroundStyle(Theme.inkFaint)
+                    .lineLimit(1)
+                Text(active.map { TimeText.minutesLabel($0.minutes(asOf: Date())) } ?? "起きてる")
+                    .font(Theme.label(12, weight: .bold))
+                    .foregroundStyle(active == nil ? Theme.inkSoft : Theme.sleep)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 11)
-        .padding(.vertical, 9)
-        .background(
-            RoundedRectangle(cornerRadius: 11, style: .continuous)
-                .fill(Theme.surface.opacity(0.55))
-        )
     }
 
     // MARK: 合図
 
     private func sosBanner(_ alert: SOSAlert) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("\(model.settings.names.name(alert.owner))から合図")
-                .font(Theme.label(12.5, weight: .medium))
-                .foregroundStyle(Theme.alert)
+        VStack(alignment: .leading, spacing: 9) {
+            HStack(spacing: 8) {
+                Badge(symbol: "hand.raised.fill", tint: Theme.alert, size: 30)
+                Text("\(model.settings.names.name(alert.owner))から合図")
+                    .font(Theme.label(13, weight: .bold))
+                    .foregroundStyle(Theme.alert)
+                Spacer(minLength: 0)
+            }
             Text("「\(alert.message)」")
                 .font(Theme.label(12))
                 .foregroundStyle(Theme.inkSoft)
             HStack(spacing: 14) {
-                QuietButton(title: "引き受けた", tint: Theme.ink) {
+                QuietButton(title: "引き受けた", symbol: "checkmark", tint: Theme.ink) {
                     model.acknowledgeSOS(id: alert.id)
                 }
                 Spacer(minLength: 0)
@@ -232,41 +306,59 @@ struct TonightView: View {
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Theme.surface)
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .fill(Theme.alertSoft)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(Theme.alert.opacity(0.32), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                .strokeBorder(Theme.alert.opacity(0.30), lineWidth: 1)
         )
     }
 
     // MARK: メモ
 
-    private var recentMemo: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            SectionMark(text: "さいきんの引き継ぎ")
+    private var recentMemoSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionMark(text: "さいきんの引き継ぎ", symbol: "text.bubble.fill")
 
-            if model.recentMemos.isEmpty {
-                Text("まだありません")
-                    .font(Theme.label(12))
-                    .foregroundStyle(Theme.inkFaint)
-                    .padding(.top, 2)
-            } else {
-                ForEach(model.recentMemos.prefix(3)) { memo in
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text(model.settings.names.shortLabel(memo.author))
-                            .font(Theme.label(10))
-                            .foregroundStyle(Theme.inkFaint)
-                            .frame(width: 34, alignment: .leading)
-                        Text(memo.text)
-                            .font(Theme.label(12.5))
-                            .foregroundStyle(Theme.inkSoft)
-                            .lineLimit(1)
-                        Spacer(minLength: 6)
-                        Text(TimeText.stamp(memo.createdAt, now: Date()))
-                            .font(Theme.label(10.5))
-                            .foregroundStyle(Theme.inkFaint)
+            Card(padding: 16) {
+                VStack(alignment: .leading, spacing: 10) {
+                    if model.recentMemos.isEmpty {
+                        HStack(spacing: 8) {
+                            Badge(symbol: "pencil", tint: Theme.coral, size: 30)
+                            Text("まだありません。交代のときにひとこと残せます。")
+                                .font(Theme.label(11.5))
+                                .foregroundStyle(Theme.inkFaint)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 0)
+                        }
+                    } else {
+                        ForEach(model.recentMemos.prefix(3)) { memo in
+                            HStack(alignment: .top, spacing: 8) {
+                                Badge(
+                                    symbol: "person.fill",
+                                    tint: Theme.parent(memo.author),
+                                    size: 26
+                                )
+                                VStack(alignment: .leading, spacing: 1) {
+                                    Text(memo.text)
+                                        .font(Theme.label(12.5, weight: .medium))
+                                        .foregroundStyle(Theme.ink)
+                                        .lineLimit(1)
+                                    Text("\(model.settings.names.shortLabel(memo.author))・\(TimeText.stamp(memo.createdAt, now: Date()))")
+                                        .font(Theme.label(9.5))
+                                        .foregroundStyle(Theme.inkFaint)
+                                        .lineLimit(1)
+                                }
+                                Spacer(minLength: 0)
+                            }
+                        }
+
+                        Hairline()
+
+                        QuietButton(title: "ぜんぶ見る", symbol: "chevron.right") {
+                            NotificationCenter.default.post(name: .yoruOpenMemo, object: nil)
+                        }
                     }
                 }
             }

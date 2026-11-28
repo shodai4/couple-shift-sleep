@@ -2,11 +2,12 @@ import SwiftUI
 
 /// ウィジェットはアプリの Theme を読めないので、同じ色をここにも置く。
 enum WidgetTheme {
-    static let background = Color(hex: 0x0A0E15)
-    static let ink = Color(hex: 0xE7EAF0)
-    static let dim = Color(hex: 0xE7EAF0).opacity(0.52)
-    static let faint = Color(hex: 0xE7EAF0).opacity(0.30)
-    static let moon = Color(hex: 0x9DB4D4)
+    static let background = Color(hex: 0x231F23)
+    static let ink = Color(hex: 0xF7F0F0)
+    static let dim = Color(hex: 0xF7F0F0).opacity(0.62)
+    static let faint = Color(hex: 0xF7F0F0).opacity(0.36)
+    /// コーラルピンク。当番と交代の合図にだけ使う。
+    static let moon = Color(hex: 0xF28B96)
 }
 
 extension Color {

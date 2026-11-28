@@ -25,6 +25,8 @@ final class AppModel: ObservableObject {
     @Published var notice: String?
 
     let proStore = ProStore()
+    /// 外部の育児記録データフィード（ぴよログ形式）。
+    let piyoLog = PiyoLogService()
 
     private let syncService = SyncService()
     private var deviceID: String
@@ -63,6 +65,11 @@ final class AppModel: ObservableObject {
         BuildChannel.allowsProPreview
     }
 
+    /// 最初の設定（シフトの設定）がまだか。
+    var needsOnboarding: Bool {
+        !settings.onboardingCompleted
+    }
+
     var mySide: ShiftOwner { settings.mySide }
     var partnerSide: ShiftOwner { settings.mySide.other }
 
@@ -95,6 +102,7 @@ final class AppModel: ObservableObject {
 
     func start() {
         Task { await proStore.load() }
+        Task { await piyoLog.refreshIfNeeded() }
         writeSnapshot()
         if settings.notificationsEnabled {
             NotificationScheduler.reschedule(settings: settings)
@@ -168,6 +176,29 @@ final class AppModel: ObservableObject {
 
     func setProPreview(_ enabled: Bool) {
         settings.proPreview = enabled
+        commit()
+    }
+
+    // MARK: - 初回の設定
+
+    /// 最初の画面で決めた呼び名・この端末の側・シフトをまとめて入れる。
+    func finishOnboarding(names first: String, second: String, mySide: ShiftOwner, preset: ShiftPreset?) {
+        let now = Date()
+        settings.names = ParentNames(first: first, second: second)
+        settings.namesUpdatedAt = now
+        settings.mySide = mySide == .second ? .second : .first
+        if let preset {
+            settings.schedule = preset.schedule
+            settings.scheduleUpdatedAt = now
+            records.overrides.removeAll()
+        }
+        settings.onboardingCompleted = true
+        commit(rescheduleNotifications: settings.notificationsEnabled)
+    }
+
+    /// 今は決めずに、標準のシフトで始める。
+    func skipOnboarding() {
+        settings.onboardingCompleted = true
         commit()
     }
 
@@ -253,6 +284,8 @@ final class AppModel: ObservableObject {
         records.memos[index].isDeleted = true
         records.memos[index].updatedAt = Date()
         commit()
+        // 相手の端末にも「消した」を届ける。
+        Task { await syncOnce() }
     }
 
     var recentMemos: [HandoffMemo] {

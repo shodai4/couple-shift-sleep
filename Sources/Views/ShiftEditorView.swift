@@ -14,19 +14,25 @@ struct ShiftEditorView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                VStack(alignment: .leading, spacing: 18) {
                     presets
-                    timeEditor("はじまり", value: $start)
-                    timeEditor("交代", value: $handoff)
-                    timeEditor("おわり", value: $end)
+                    Card(padding: 16) {
+                        VStack(alignment: .leading, spacing: 16) {
+                            timeEditor("はじまり", symbol: "play.fill", tint: Theme.blue, value: $start)
+                            Hairline()
+                            timeEditor("交代", symbol: "arrow.left.arrow.right", tint: Theme.pink, value: $handoff)
+                            Hairline()
+                            timeEditor("おわり", symbol: "flag.fill", tint: Theme.mint, value: $end)
+                        }
+                    }
                     preview
                     note
                 }
                 .padding(.horizontal, 18)
-                .padding(.top, 14)
-                .padding(.bottom, 28)
+                .padding(.top, 12)
+                .padding(.bottom, 24)
             }
-            .background(Theme.night)
+            .background(Theme.bg)
             .scrollIndicators(.hidden)
             .navigationTitle("シフト")
             .navigationBarTitleDisplayMode(.inline)
@@ -40,13 +46,13 @@ struct ShiftEditorView: View {
                         model.applyShift(startMinute: start, handoffMinute: handoff, endMinute: end)
                         dismiss()
                     }
+                    .font(Theme.label(14, weight: .bold))
                     .disabled(!isValid)
-                    .foregroundStyle(isValid ? Theme.moon : Theme.inkFaint)
+                    .foregroundStyle(isValid ? Theme.coralDeep : Theme.inkFaint)
                 }
             }
-            .toolbarBackground(Theme.night, for: .navigationBar)
+            .toolbarBackground(Theme.bg, for: .navigationBar)
         }
-        .preferredColorScheme(.dark)
         .onAppear(perform: loadCurrent)
     }
 
@@ -63,15 +69,15 @@ struct ShiftEditorView: View {
     // MARK: プリセット
 
     private var presets: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            SectionMark(text: "よくある形")
+        VStack(alignment: .leading, spacing: 10) {
+            SectionMark(text: "よくある形", symbol: "sparkles", tint: Theme.coral)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    ForEach(ShiftPreset.all) { preset in
-                        Chip(title: preset.title, isSelected: isCurrent(preset)) {
-                            start = preset.startMinute
-                            handoff = preset.handoffMinute
-                            end = preset.endMinute
+                    ForEach(ShiftPreset.all) { item in
+                        Chip(title: item.title, isSelected: isCurrent(item)) {
+                            start = item.startMinute
+                            handoff = item.handoffMinute
+                            end = item.endMinute
                         }
                     }
                 }
@@ -86,11 +92,12 @@ struct ShiftEditorView: View {
 
     // MARK: 時刻
 
-    private func timeEditor(_ title: String, value: Binding<Int>) -> some View {
-        VStack(alignment: .leading, spacing: 9) {
-            HStack(spacing: 6) {
+    private func timeEditor(_ title: String, symbol: String, tint: Color, value: Binding<Int>) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 7) {
+                Badge(symbol: symbol, tint: tint, size: 26)
                 Text(title)
-                    .font(Theme.label(12))
+                    .font(Theme.label(12.5, weight: .semibold))
                     .foregroundStyle(Theme.inkSoft)
                 Spacer(minLength: 4)
 
@@ -99,9 +106,9 @@ struct ShiftEditorView: View {
                 }
 
                 Text(TimeText.clock(minuteOfDay: value.wrappedValue))
-                    .font(Theme.number(20, weight: .medium))
+                    .font(Theme.number(21, weight: .bold))
                     .foregroundStyle(Theme.ink)
-                    .frame(minWidth: 62)
+                    .frame(minWidth: 68)
                     .multilineTextAlignment(.center)
 
                 stepButton("+15") {
@@ -117,7 +124,7 @@ struct ShiftEditorView: View {
                 in: 0...1439,
                 step: 15
             )
-            .tint(Theme.moon)
+            .tint(Theme.coral)
         }
         .padding(.vertical, 2)
     }
@@ -125,13 +132,10 @@ struct ShiftEditorView: View {
     private func stepButton(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(Theme.label(11))
-                .foregroundStyle(Theme.inkSoft)
-                .frame(width: 40, height: 28)
-                .background(
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(Theme.surfaceHigh)
-                )
+                .font(Theme.label(11, weight: .bold))
+                .foregroundStyle(Theme.coralDeep)
+                .frame(width: 44, height: 30)
+                .background(Capsule(style: .continuous).fill(Theme.coralSoft))
         }
         .buttonStyle(.plain)
     }
@@ -144,21 +148,29 @@ struct ShiftEditorView: View {
             handoffMinute: handoff,
             endMinute: end
         )
-        return VStack(alignment: .leading, spacing: 9) {
-            SectionMark(text: "この設定")
-            ForEach(schedule.segments) { segment in
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(model.settings.names.name(segment.owner))
-                        .font(Theme.label(12))
-                        .foregroundStyle(segment.owner == .both ? Theme.inkFaint : Theme.inkSoft)
-                        .frame(width: 46, alignment: .leading)
-                    Text("\(TimeText.clock(minuteOfDay: segment.startMinute))〜\(TimeText.clock(minuteOfDay: segment.endMinute))")
-                        .font(Theme.number(12, weight: .regular))
-                        .foregroundStyle(Theme.inkSoft)
-                    Spacer(minLength: 4)
-                    Text(TimeText.minutesLabel(segment.durationMinutes))
-                        .font(Theme.label(11))
-                        .foregroundStyle(Theme.inkFaint)
+        return VStack(alignment: .leading, spacing: 10) {
+            SectionMark(text: "この設定", symbol: "checkmark.circle.fill", tint: Theme.mint)
+            Card(padding: 16) {
+                VStack(alignment: .leading, spacing: 9) {
+                    ForEach(schedule.segments) { segment in
+                        HStack(alignment: .center, spacing: 8) {
+                            Circle()
+                                .fill(segment.owner == .both ? Theme.mint : Theme.parent(segment.owner))
+                                .frame(width: 8, height: 8)
+                            Text(model.settings.names.name(segment.owner))
+                                .font(Theme.label(12, weight: .semibold))
+                                .foregroundStyle(segment.owner == .both ? Theme.inkFaint : Theme.inkSoft)
+                                .frame(width: 48, alignment: .leading)
+                                .lineLimit(1)
+                            Text("\(TimeText.clock(minuteOfDay: segment.startMinute))〜\(TimeText.clock(minuteOfDay: segment.endMinute))")
+                                .font(Theme.number(12, weight: .medium))
+                                .foregroundStyle(Theme.inkSoft)
+                            Spacer(minLength: 4)
+                            Text(TimeText.minutesLabel(segment.durationMinutes))
+                                .font(Theme.label(10.5))
+                                .foregroundStyle(Theme.inkFaint)
+                        }
+                    }
                 }
             }
         }

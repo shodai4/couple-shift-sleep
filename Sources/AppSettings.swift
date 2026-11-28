@@ -14,6 +14,8 @@ struct AppSettings: Codable, Equatable {
     var preNoticeMinutes: Int?
     /// 開発・TestFlight で全機能を試すための切り替え。App Store 版では出さない。
     var proPreview: Bool
+    /// 最初の設定（オンボーディング）を終えたか。
+    var onboardingCompleted: Bool
 
     /// 呼び名を最後に変えた時刻。同期の突き合わせに使う。
     var namesUpdatedAt: Date
@@ -27,6 +29,7 @@ struct AppSettings: Codable, Equatable {
         notificationsEnabled: Bool = false,
         preNoticeMinutes: Int? = 10,
         proPreview: Bool = false,
+        onboardingCompleted: Bool = false,
         namesUpdatedAt: Date = Date(timeIntervalSince1970: 0),
         scheduleUpdatedAt: Date = Date(timeIntervalSince1970: 0)
     ) {
@@ -36,6 +39,7 @@ struct AppSettings: Codable, Equatable {
         self.notificationsEnabled = notificationsEnabled
         self.preNoticeMinutes = preNoticeMinutes
         self.proPreview = proPreview
+        self.onboardingCompleted = onboardingCompleted
         self.namesUpdatedAt = namesUpdatedAt
         self.scheduleUpdatedAt = scheduleUpdatedAt
     }
@@ -50,6 +54,7 @@ struct AppSettings: Codable, Equatable {
         notificationsEnabled = try container.decodeIfPresent(Bool.self, forKey: .notificationsEnabled) ?? false
         preNoticeMinutes = try container.decodeIfPresent(Int.self, forKey: .preNoticeMinutes)
         proPreview = try container.decodeIfPresent(Bool.self, forKey: .proPreview) ?? false
+        onboardingCompleted = try container.decodeIfPresent(Bool.self, forKey: .onboardingCompleted) ?? false
         namesUpdatedAt = try container.decodeIfPresent(Date.self, forKey: .namesUpdatedAt) ?? Date(timeIntervalSince1970: 0)
         scheduleUpdatedAt = try container.decodeIfPresent(Date.self, forKey: .scheduleUpdatedAt) ?? Date(timeIntervalSince1970: 0)
     }
@@ -61,6 +66,7 @@ struct AppSettings: Codable, Equatable {
         case notificationsEnabled
         case preNoticeMinutes
         case proPreview
+        case onboardingCompleted
         case namesUpdatedAt
         case scheduleUpdatedAt
     }

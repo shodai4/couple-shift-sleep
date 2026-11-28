@@ -10,8 +10,8 @@ struct YoruBatonApp: App {
             RootView()
                 .environmentObject(model)
                 .environmentObject(model.proStore)
-                .preferredColorScheme(.dark)
-                .tint(Theme.moon)
+                .environmentObject(model.piyoLog)
+                .tint(Theme.coral)
                 .onAppear {
                     model.start()
                 }
